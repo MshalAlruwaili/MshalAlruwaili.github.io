@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المختبر الكهربائي التفاعلي | حساب مقطع الكابل، هبوط الجهد، قانون أوم | EngMshal Labs</title>
+  <meta name="description" content="مختبر هندسي تفاعلي لحساب اختيار مقطع الكابل وهبوط الجهد، قانون أوم، التيار المتردد والمستمر AC/DC، ستار ودلتا، ومعامل القدرة بالمحاكاة الحية." />
+  <style>
+    :root {
+      --bg-main: #0b0c10;
+      --bg-card: #12141c;
+      --bg-panel: #181b26;
+      --gold: #d4af37;
+      --gold-dim: rgba(212, 175, 55, 0.15);
+      --gold-border: rgba(212, 175, 55, 0.35);
+      --text-main: #f1f3f5;
+      --text-muted: #9aa0a6;
+      --danger: #ff4d4f;
+      --success: #2ecc71;
+      --cyan: #00d2ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--gold-border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+    }
+
+    .brand span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-right: 1px solid var(--gold-border);
+      padding-right: 0.75rem;
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .back-btn:hover {
+      background: var(--gold-dim);
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.25rem;
+      padding: 1.25rem;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 1rem;
+      height: fit-content;
+    }
+
+    .sidebar-title {
+      color: var(--gold);
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .lesson-group {
+      margin-bottom: 1rem;
+    }
+
+    .group-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .lesson-btn {
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.35rem;
+      transition: 0.2s;
+      font-size: 0.9rem;
+      gap: 0.4rem;
+    }
+
+    .lesson-btn:hover:not(.locked) {
+      background: var(--bg-panel);
+    }
+
+    .lesson-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .lesson-btn.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .lesson-btn.active .badge {
+      background: var(--gold);
+      color: #000;
+    }
+
+    .workspace {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      min-width: 0;
+    }
+
+    .lesson-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 0.75rem;
+    }
+
+    .lesson-header h2 {
+      color: var(--gold);
+      font-size: 1.35rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .formula-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      padding: 0.35rem 0.85rem;
+      border-radius: 20px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      direction: ltr;
+    }
+
+    .action-btn {
+      padding: 0.4rem 0.85rem;
+      border-radius: 20px;
+      border: 1px solid var(--gold-border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .action-btn:hover {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .action-btn.breaker-on {
+      border-color: rgba(46, 204, 113, 0.5);
+      color: var(--success);
+      background: rgba(46, 204, 113, 0.1);
+    }
+
+    .action-btn.breaker-tripped {
+      border-color: var(--danger);
+      color: #fff;
+      background: var(--danger);
+      animation: pulseDanger 1.5s infinite;
+    }
+
+    @keyframes pulseDanger {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.75; }
+    }
+
+    /* Canvas & Breaker Trip Overlay */
+    .canvas-wrapper {
+      background: #07080b;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-wrapper.tripped-border {
+      border-color: var(--danger);
+      box-shadow: 0 0 18px rgba(255, 77, 79, 0.25);
+    }
+
+    canvas {
+      width: 100%;
+      height: 320px;
+      display: block;
+    }
+
+    .trip-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 12, 16, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 1.5rem;
+      z-index: 10;
+      gap: 0.75rem;
+    }
+
+    .trip-overlay.show {
+      display: flex;
+    }
+
+    .trip-icon {
+      font-size: 2.4rem;
+    }
+
+    .trip-title {
+      color: var(--danger);
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .trip-reason {
+      color: var(--text-main);
+      max-width: 520px;
+      line-height: 1.7;
+      font-size: 0.95rem;
+      background: rgba(255, 77, 79, 0.12);
+      border: 1px solid rgba(255, 77, 79, 0.4);
+      padding: 0.7rem 1rem;
+      border-radius: 8px;
+    }
+
+    .trip-actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 0.25rem;
+    }
+
+    .reset-breaker-btn {
+      padding: 0.55rem 1.2rem;
+      border-radius: 8px;
+      border: none;
+      background: var(--gold);
+      color: #000;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .reset-breaker-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .bypass-breaker-btn {
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .bypass-breaker-btn:hover {
+      color: var(--text-main);
+      border-color: var(--text-main);
+    }
+
+    .controls-box {
+      background: var(--bg-panel);
+      border-radius: 10px;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .control-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .control-item label strong {
+      color: var(--gold);
+      direction: ltr;
+    }
+
+    input[type="range"] {
+      accent-color: var(--gold);
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 0.55rem;
+      border-radius: 8px;
+      border: 1px solid var(--gold-border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .toggle-btn.selected {
+      background: var(--gold);
+      color: #000;
+    }
+
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .meter-card {
+      background: var(--bg-panel);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .meter-card span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .meter-card strong {
+      font-size: 1.2rem;
+      color: var(--text-main);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .summary-box {
+      background: var(--gold-dim);
+      border-right: 4px solid var(--gold);
+      padding: 0.9rem 1rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .summary-box strong {
+      color: var(--gold);
+    }
+
+    /* ===== الاختبار القصير ===== */
+    .quiz-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .quiz-title {
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .quiz-score {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .quiz-q {
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px dashed rgba(255,255,255,0.08);
+    }
+
+    .quiz-q p {
+      margin-bottom: 0.6rem;
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .quiz-opt {
+      text-align: right;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--gold-border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      transition: 0.2s;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--gold-dim);
+    }
+
+    .quiz-opt:disabled {
+      cursor: default;
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--success);
+      background: rgba(46, 204, 113, 0.15);
+      color: var(--success);
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--danger);
+      background: rgba(255, 77, 79, 0.15);
+      color: var(--danger);
+    }
+
+    .quiz-explain {
+      margin-top: 0.6rem;
+      font-size: 0.88rem;
+      line-height: 1.7;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+    }
+
+    .quiz-explain.ok { background: rgba(46, 204, 113, 0.1); }
+    .quiz-explain.no { background: rgba(255, 77, 79, 0.1); }
+
+    .quiz-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-weight: 600;
+    }
+
+    .small-btn {
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--gold-border);
+      background: var(--bg-card);
+      color: var(--gold);
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: 0.2s;
+    }
+
+    .small-btn:hover {
+      background: var(--gold-dim);
+    }
+
+    /* ===== التقدم ===== */
+    .progress-wrap {
+      margin-bottom: 1rem;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .progress-label strong {
+      color: var(--gold);
+      direction: ltr;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), #f1d27a);
+      transition: width 0.4s;
+    }
+
+    .badge.done {
+      background: rgba(46, 204, 113, 0.18);
+      color: var(--success);
+    }
+
+    .reset-progress {
+      width: 100%;
+      margin-top: 0.5rem;
+      color: var(--text-muted);
+    }
+
+    /* ===== الحالات العملية ===== */
+    .scenarios {
+      background: var(--bg-panel);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .scenario-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .scenario-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .scenario-chip {
+      padding: 0.45rem 0.9rem;
+      border-radius: 20px;
+      border: 1px solid var(--gold-border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.2s;
+    }
+
+    .scenario-chip:hover {
+      background: var(--gold-dim);
+    }
+
+    .scenario-chip.active {
+      background: var(--gold);
+      color: #000;
+      font-weight: 600;
+    }
+
+    .scenario-note {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      background: rgba(0, 210, 255, 0.07);
+      border-right: 3px solid var(--cyan);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      line-height: 1.8;
+    }
+
+    .scenario-note p + p {
+      margin-top: 0.3rem;
+    }
+
+    .note-tag {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    @media (max-width: 850px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>EngMshal Labs ⚡</h1>
+      <span>المختبر الكهربائي التفاعلي</span>
+    </div>
+    <a href="/" class="back-btn">← الرئيسية (engmshal.com)</a>
+  </header>
+
+  <div class="container">
+    <!-- الفهرس الجانبي -->
+    <aside class="sidebar">
+      <div class="sidebar-title">فهرس الدروس التفاعلية</div>
+      <div id="indexList"></div>
+    </aside>
+
+    <!-- مساحة التجربة الحية -->
+    <main class="workspace">
+      <div class="lesson-header">
+        <h2 id="lessonTitle">عنوان الدرس</h2>
+        <div class="header-actions">
+          <div class="formula-pill" id="lessonFormula">V = I × R</div>
+          <button class="action-btn breaker-on" id="breakerToggleBtn" title="وضع اكسر الدائرة: يفصل القاطع تلقائياً عند تجاوز الحد الآمن">🛡️ القاطع: مفعّل</button>
+          <button class="action-btn" id="shareLessonBtn" title="نسخ رابط الدرس مع القيم الحالية">🔗 شارك الدرس</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="simCanvas"></canvas>
+        <!-- شاشة فصل القاطع (اكسر الدائرة) -->
+        <div class="trip-overlay" id="tripOverlay">
+          <div class="trip-icon">⚡🛑</div>
+          <div class="trip-title">فصل القاطع الكهربائي! (Circuit Breaker Tripped)</div>
+          <div class="trip-reason" id="tripReasonText">سبب الفصل يظهر هنا</div>
+          <div class="trip-actions">
+            <button class="reset-breaker-btn" id="resetBreakerBtn">⚡ إعادة القيم الآمنة وتوصيل القاطع</button>
+            <button class="bypass-breaker-btn" id="bypassBreakerBtn">تعطيل القاطع مؤقتاً للمشاهدة</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scenarios" id="scenarioArea"></div>
+
+      <div class="meters" id="metersArea"></div>
+
+      <div class="controls-box" id="controlsArea"></div>
+
+      <div class="summary-box" id="lessonSummary"></div>
+
+      <section class="quiz-box" id="quizArea"></section>
+    </main>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    let animId = null;
+    let currentLessonId = 'ohms';
+
+    // حالة وضع "اكسر الدائرة"
+    let breakerEnabled = true;
+    let isTripped = false;
+
+    // ===== دوال مساعدة للرسم =====
+    function drawResistor(ctx, cx, cy, w, h, label, color) {
+      ctx.save();
+      ctx.fillStyle = '#12141c';
+      ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(cx - w / 2, cy - h / 2, w, h);
+      ctx.fillStyle = color;
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, cx, cy + 4);
+      ctx.restore();
+    }
+
+    function drawBattery(ctx, cx, cy, label) {
+      ctx.save();
+      ctx.fillStyle = '#12141c';
+      ctx.fillRect(cx - 28, cy - 35, 56, 70);
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx - 28, cy - 35, 56, 70);
+      ctx.fillStyle = '#d4af37';
+      ctx.font = 'bold 14px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, cx, cy + 5);
+      ctx.restore();
+    }
+
+    function drawFlow(ctx, x1, y1, x2, y2, speed, t, color) {
+      if (isTripped) return; // يتوقف التيار عند فصل القاطع
+      const len = Math.hypot(x2 - x1, y2 - y1);
+      if (len < 6) return;
+      const count = Math.max(1, Math.floor(len / 28));
+      ctx.fillStyle = color;
+      for (let k = 0; k < count; k++) {
+        const d = ((((k / count) * len + t * speed) % len) + len) % len;
+        const f = d / len;
+        ctx.beginPath();
+        ctx.arc(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function pointOnRect(x0, y0, w, h, d) {
+      const per = 2 * (w + h);
+      d = ((d % per) + per) % per;
+      if (d < w) return { x: x0 + d, y: y0 };
+      if (d < w + h) return { x: x0 + w, y: y0 + (d - w) };
+      if (d < 2 * w + h) return { x: x0 + w - (d - w - h), y: y0 + h };
+      return { x: x0, y: y0 + h - (d - 2 * w - h) };
+    }
+
+    // ==========================================
+    // أسئلة الاختبار القصير لكل درس
+    // ==========================================
+    const QUIZZES = {
+      'ohms': [
+        {
+          q: 'جهد 24V على مقاومة 6Ω. كم يساوي التيار؟',
+          options: ['2 A', '4 A', '6 A', '144 A'],
+          answer: 1,
+          explain: 'حسب قانون أوم: <bdi dir="ltr">I = V / R = 24 / 6 = 4 A</bdi>.'
+        },
+        {
+          q: 'إذا تضاعف الجهد مع بقاء المقاومة ثابتة، فكم تصبح القدرة؟',
+          options: ['نفس القدرة', 'الضعف', 'أربعة أضعاف', 'النصف'],
+          answer: 2,
+          explain: 'القدرة <bdi dir="ltr">P = V² / R</bdi>، فمضاعفة الجهد تضاعف التيار أيضاً، والنتيجة أربعة أضعاف القدرة.'
+        },
+        {
+          q: 'ماذا يحدث للتيار إذا قلّت المقاومة مع ثبات الجهد؟',
+          options: ['يزيد', 'يقل', 'لا يتغير', 'ينعدم'],
+          answer: 0,
+          explain: 'التيار يتناسب عكسياً مع المقاومة، ولذلك قصر الدائرة (مقاومة شبه صفرية) يسبب تياراً خطيراً.'
+        }
+      ],
+      'ac-dc': [
+        {
+          q: 'جهد البيت 220V (قيمة فعالة RMS). كم قيمته العظمى تقريباً؟',
+          options: ['220 V', '311 V', '440 V', '155 V'],
+          answer: 1,
+          explain: 'القيمة العظمى = القيمة الفعالة × √2: <bdi dir="ltr">220 × 1.414 ≈ 311 V</bdi>.'
+        },
+        {
+          q: 'لماذا يُستخدم التيار المتردد AC في نقل الطاقة لمسافات بعيدة؟',
+          options: [
+            'لأن اتجاهه ثابت',
+            'لأنه يسهل رفع جهده وخفضه بالمحولات',
+            'لأنه لا يولّد حرارة في الأسلاك',
+            'لأنه لا يحتاج إلى أسلاك'
+          ],
+          answer: 1,
+          explain: 'المحولات تعمل مع AC فقط، ورفع الجهد يقلل التيار وبالتالي خسائر النقل.'
+        },
+        {
+          q: 'ماذا يعني أن تردد الشبكة 60Hz؟',
+          options: [
+            'الجهد يساوي 60 فولت',
+            'الموجة تُكمل 60 دورة كاملة كل ثانية',
+            'التيار يدوم 60 ثانية',
+            'المقاومة 60 أوم'
+          ],
+          answer: 1,
+          explain: 'التردد هو عدد الدورات الكاملة في الثانية، والتيار يعكس اتجاهه مرتين في كل دورة.'
+        }
+      ],
+      'star-delta': [
+        {
+          q: 'في توصيل Star على شبكة 380V بين الخطوط، كم جهد الملف الواحد؟',
+          options: ['380 V', '220 V', '660 V', '127 V'],
+          answer: 1,
+          explain: 'جهد الملف = جهد الخط ÷ √3: <bdi dir="ltr">380 / 1.732 ≈ 220 V</bdi>.'
+        },
+        {
+          q: 'لماذا نبدأ تشغيل المحرك الكبير بتوصيل Star؟',
+          options: [
+            'لزيادة العزم عند الإقلاع',
+            'لتقليل تيار الإقلاع إلى الثلث تقريباً',
+            'لرفع سرعة المحرك',
+            'لتحسين لون الملفات'
+          ],
+          answer: 1,
+          explain: 'في Star يقع على كل ملف جهد أقل، فينخفض تيار البداية إلى نحو الثلث مقارنة بـ Delta.'
+        },
+        {
+          q: 'بعد أن يصل المحرك إلى سرعته تقريباً، نبدّل التوصيل إلى:',
+          options: ['Delta ليأخذ كامل الجهد', 'Star مرة أخرى', 'نفصل التغذية', 'نعكس الأطوار'],
+          answer: 0,
+          explain: 'التبديل إلى Delta يعطي كل ملف جهد الخط الكامل، فيعطي المحرك قدرته وعزمه الكاملين.'
+        }
+      ],
+      'series-parallel': [
+        {
+          q: 'مقاومتان 10Ω و10Ω على التوالي. كم المقاومة المكافئة؟',
+          options: ['5 Ω', '10 Ω', '20 Ω', '100 Ω'],
+          answer: 2,
+          explain: 'في التوالي تُجمع المقاومات: <bdi dir="ltr">R = R1 + R2 = 10 + 10 = 20 Ω</bdi>.'
+        },
+        {
+          q: 'المقاومتان نفسهما 10Ω و10Ω لكن على التوازي. كم المقاومة المكافئة؟',
+          options: ['20 Ω', '10 Ω', '5 Ω', '1 Ω'],
+          answer: 2,
+          explain: '<bdi dir="ltr">R = (10 × 10) / (10 + 10) = 5 Ω</bdi>، وهي دائماً أقل من أصغر مقاومة في التوازي.'
+        },
+        {
+          q: 'في دائرة توالي، ماذا يحدث إذا احترق أحد العناصر وانقطع؟',
+          options: [
+            'تعمل بقية العناصر طبيعياً',
+            'يزيد جهد بقية العناصر',
+            'ينقطع التيار عن الدائرة كلها',
+            'ينتقل التيار تلقائياً لفرع آخر'
+          ],
+          answer: 2,
+          explain: 'التوالي مسار واحد للتيار، فانقطاع أي عنصر يفتح الدائرة كلها، بعكس التوازي.'
+        }
+      ],
+      'power-factor': [
+        {
+          q: 'حمل يسحب P = 80 kW وقدرته الظاهرة S = 100 kVA. كم معامل القدرة؟',
+          options: ['0.6', '0.8', '0.9', '1.25'],
+          answer: 1,
+          explain: 'معامل القدرة = القدرة الفعالة ÷ الظاهرة: <bdi dir="ltr">cos φ = 80 / 100 = 0.8</bdi>.'
+        },
+        {
+          q: 'ماذا يفيد تركيب بنك المكثفات في المصنع؟',
+          options: [
+            'يزيد القدرة الفعالة المنتجة',
+            'يقلل القدرة غير الفعالة المسحوبة من الشبكة فيقل التيار',
+            'يرفع جهد الشبكة',
+            'يزيد سرعة المحركات'
+          ],
+          answer: 1,
+          explain: 'المكثفات توفّر القدرة غير الفعالة محلياً، فيقل التيار المسحوب وتقل الخسائر والغرامات.'
+        },
+        {
+          q: 'أي حمل يخفض معامل القدرة عادةً؟',
+          options: [
+            'سخان كهربائي',
+            'لمبة متوهجة',
+            'محرك حثي يعمل بحمل خفيف',
+            'مكواة'
+          ],
+          answer: 2,
+          explain: 'المحركات الحثية تحتاج قدرة غير فعالة لتكوين المجال المغناطيسي، وتزداد المشكلة عند التحميل الخفيف.'
+        }
+      ],
+      'transformer': [
+        {
+          q: 'محول Np = 100 و Ns = 200، والجهد الابتدائي 110V. كم الجهد الثانوي؟',
+          options: ['55 V', '110 V', '220 V', '440 V'],
+          answer: 2,
+          explain: 'جهد الثانوي يساوي <bdi dir="ltr">Vs = Vp × Ns / Np = 110 × 200 / 100 = 220 V</bdi>.'
+        },
+        {
+          q: 'لماذا لا يعمل المحول على التيار المستمر DC؟',
+          options: [
+            'لأن DC يحرق الملفات دائماً',
+            'لأن الفيض الثابت لا يولّد جهداً في الملف الثانوي',
+            'لأن DC لا يمر في النحاس',
+            'لأن DC له تردد عالٍ'
+          ],
+          answer: 1,
+          explain: 'الجهد المستحث يحتاج فيضاً متغيراً مع الزمن، والـ DC يعطي فيضاً ثابتاً.'
+        },
+        {
+          q: 'في محول رافع للجهد، تيار الثانوي مقارنة بالابتدائي:',
+          options: ['أكبر', 'أقل', 'مساوٍ', 'صفر'],
+          answer: 1,
+          explain: 'القدرة ثابتة تقريباً، فإذا ارتفع الجهد انخفض التيار بالنسبة نفسها.'
+        }
+      ],
+      'cable-sizing': [
+        {
+          q: 'إذا تضاعف طول الكابل مع ثبات التيار والمقطع، فإن هبوط الجهد:',
+          options: ['يبقى ثابتاً', 'يتضاعف', 'يقل إلى النصف', 'ينعدم'],
+          answer: 1,
+          explain: 'مقاومة الكابل تتناسب طردياً مع طوله، لذلك <bdi dir="ltr">ΔV = I × R</bdi> يتضاعف أيضاً.'
+        },
+        {
+          q: 'كابل طويل يسبب هبوط جهد مرتفعاً. ما الحل الأنسب؟',
+          options: [
+            'تقليل مقطع الكابل',
+            'زيادة مقطع الكابل',
+            'رفع حرارة الجو المحيط',
+            'استبدال النحاس بألمنيوم بنفس المقطع'
+          ],
+          answer: 1,
+          explain: 'زيادة المقطع تقلل المقاومة <bdi dir="ltr">R = ρ·L / A</bdi>، أما الألمنيوم فمقاومته أعلى من النحاس فيزيد الهبوط.'
+        },
+        {
+          q: 'لماذا تنخفض السعة التحميلية للكابل في الجو الحار (مثل 50°C)؟',
+          options: [
+            'لأن النحاس يتغير نوعه',
+            'لأن الكابل يصعب عليه تبديد الحرارة فيقترب عازله من حده الأقصى',
+            'لأن جهد المصدر يرتفع',
+            'لأن التردد يتغير'
+          ],
+          answer: 1,
+          explain: 'الحرارة الناتجة عن التيار تُضاف إلى حرارة الجو، فنخفّض التيار المسموح كي لا يتلف العازل.'
+        }
+      ]
+    };
+
+    // ==========================================
+    // حدود القيم المسموحة لكل درس
+    // ==========================================
+    const LIMITS = {
+      'ohms':            { num: { v: [1, 48], r: [1, 30] } },
+      'ac-dc':           { num: { vPeak: [12, 400], freq: [10, 100] }, step: { freq: 10 }, enums: { mode: ['AC', 'DC'] } },
+      'star-delta':      { num: { vLine: [220, 480] }, step: { vLine: 10 }, enums: { conn: ['STAR', 'DELTA'] } },
+      'series-parallel': { num: { v: [1, 48], r1: [1, 50], r2: [1, 50] }, enums: { mode: ['SERIES', 'PARALLEL'] } },
+      'power-factor':    { num: { p: [5, 100], pf: [0.5, 1] }, decimals: { pf: 2 }, bools: ['correct'] },
+      'transformer':     { num: { vp: [12, 440], np: [50, 500], ns: [50, 500], rl: [5, 100] }, step: { np: 10, ns: 10 } },
+      'cable-sizing':    { num: { i: [5, 200], len: [5, 300], size: [0, 11], amb: [30, 50] }, step: { len: 5, amb: 5 }, enums: { phase: ['1P', '3P'], mat: ['CU', 'AL'] } }
+    };
+
+    function sanitizeInto(lesson, incoming) {
+      const lim = LIMITS[lesson.id];
+      if (!lim || !incoming) return;
+      Object.keys(incoming).forEach(k => {
+        const raw = incoming[k];
+        if (lim.num && lim.num[k]) {
+          let v = Number(raw);
+          if (!Number.isFinite(v)) return;
+          const [min, max] = lim.num[k];
+          v = Math.min(max, Math.max(min, v));
+          const step = lim.step && lim.step[k];
+          if (step) v = Math.round((v - min) / step) * step + min;
+          const dec = lim.decimals && lim.decimals[k];
+          lesson.state[k] = dec !== undefined ? Number(v.toFixed(dec)) : Math.round(v);
+        } else if (lim.enums && lim.enums[k]) {
+          if (lim.enums[k].includes(raw)) lesson.state[k] = raw;
+        } else if (lim.bools && lim.bools.includes(k)) {
+          lesson.state[k] = (raw === true || raw === '1' || raw === 'true');
+        }
+      });
+    }
+
+    // ==========================================
+    // الحالات العملية
+    // ==========================================
+    const SCENARIOS = {
+      'ohms': [
+        {
+          title: 'مصباح LED آمن',
+          story: 'مصباح صغير على بطارية 12V ومقاومة كبيرة نسبياً.',
+          state: { v: 12, r: 30 },
+          observe: 'التيار صغير (0.4A) والقدرة 4.8W فقط، فالحمل آمن والإلكترونات تتحرك ببطء.'
+        },
+        {
+          title: 'جهد مرتفع على سخان',
+          story: 'رفعنا الجهد إلى 48V على مقاومة 15Ω.',
+          state: { v: 48, r: 15 },
+          observe: 'القدرة تصل إلى 153.6W وتتجاوز حد الحمل 120W، فيفصل القاطع إذا كان مفعّلاً.'
+        },
+        {
+          title: 'قصر دائرة (Short Circuit)',
+          story: 'مقاومة الدائرة صارت شبه معدومة (1Ω) على جهد 24V.',
+          state: { v: 24, r: 1 },
+          observe: 'التيار 24A والقدرة 576W، أي نحو خمسة أضعاف الحد الآمن. هنا يفصل القاطع فوراً لحماية الأسلاك.'
+        }
+      ],
+      'ac-dc': [
+        {
+          title: 'كهرباء المنزل 60Hz',
+          story: 'شبكة منزلية بجهد فعال 220V وتردد 60Hz.',
+          state: { mode: 'AC', vPeak: 311, freq: 60 },
+          observe: 'القيمة العظمى 311V لكن الجهد الفعال نحو 220V فقط، والموجة تُكمل 60 دورة في الثانية.'
+        },
+        {
+          title: 'شبكة 50Hz (أوروبا)',
+          story: 'شبكة بجهد فعال 230V وتردد 50Hz.',
+          state: { mode: 'AC', vPeak: 325, freq: 50 },
+          observe: 'القيمة العظمى نحو 325V، والموجة أبطأ قليلاً من حالة 60Hz.'
+        },
+        {
+          title: 'بطارية سيارة (DC)',
+          story: 'مصدر مستمر بجهد 12V.',
+          state: { mode: 'DC', vPeak: 12, freq: 60 },
+          observe: 'الجهد خط ثابت، والجهد الفعال يساوي القيمة نفسها، والإلكترونات تسير في اتجاه واحد.'
+        }
+      ],
+      'star-delta': [
+        {
+          title: 'إقلاع محرك (Star)',
+          story: 'بداية تشغيل محرك كبير على شبكة 380V.',
+          state: { conn: 'STAR', vLine: 380 },
+          observe: 'كل ملف يأخذ 220V فقط، ويكون تيار الخط نحو 11A، أي ثلث تيار Delta.'
+        },
+        {
+          title: 'التبديل إلى Delta',
+          story: 'بعد وصول المحرك إلى سرعته نبدّل التوصيل إلى Delta.',
+          state: { conn: 'DELTA', vLine: 380 },
+          observe: 'كل ملف يأخذ 380V كاملة ويرتفع تيار الخط إلى نحو 32.9A، وهنا يعطي المحرك قدرته الكاملة.'
+        },
+        {
+          title: 'Delta على 480V',
+          story: 'توصيل Delta على شبكة بجهد أعلى.',
+          state: { conn: 'DELTA', vLine: 480 },
+          observe: 'تيار الخط يرتفع إلى نحو 41.6A لأن جهد الملف يساوي جهد الخط بالكامل.'
+        }
+      ],
+      'series-parallel': [
+        {
+          title: 'توالي: مصباحان',
+          story: 'مصباحان متماثلان (10Ω لكل منهما) على التوالي بجهد 24V.',
+          state: { mode: 'SERIES', v: 24, r1: 10, r2: 10 },
+          observe: 'المقاومة المكافئة 20Ω والتيار 1.2A متساوٍ في الاثنين، والجهد ينقسم 12V لكل مصباح.'
+        },
+        {
+          title: 'توازي: أحمال البيت',
+          story: 'المصباحان نفسهما لكن على التوازي.',
+          state: { mode: 'PARALLEL', v: 24, r1: 10, r2: 10 },
+          observe: 'المقاومة المكافئة 5Ω والتيار الكلي 4.8A، وكل فرع يأخذ الجهد الكامل 24V وتياراً قدره 2.4A.'
+        },
+        {
+          title: 'فرع صغير المقاومة (حمل زائد)',
+          story: 'فرع مقاومته 1Ω بجانب فرع مقاومته 50Ω على التوازي بجهد 24V.',
+          state: { mode: 'PARALLEL', v: 24, r1: 1, r2: 50 },
+          observe: 'الفرع الصغير يسحب 24A فيتجاوز حد القاطع (15A) ويفصل الدائرة.'
+        }
+      ],
+      'power-factor': [
+        {
+          title: 'مصنع بمحركات خفيفة',
+          story: 'محركات حثية تعمل بحمل خفيف فيهبط معامل القدرة إلى 0.6.',
+          state: { p: 60, pf: 0.6, correct: false },
+          observe: 'القدرة الظاهرة 100kVA مقابل 60kW فعالة فقط، ويسحب المصنع نحو 152A وهو أكثر من اللازم.'
+        },
+        {
+          title: 'بعد تركيب المكثفات',
+          story: 'نفس الحمل بعد رفع معامل القدرة إلى 0.95.',
+          state: { p: 60, pf: 0.6, correct: true },
+          observe: 'ينخفض التيار إلى نحو 96A، وتلغي المكثفات (نحو 60kVAr) معظم القدرة غير الفعالة.'
+        },
+        {
+          title: 'حمل مقاوم (سخانات)',
+          story: 'سخانات كهربائية فقط بلا محركات.',
+          state: { p: 40, pf: 1, correct: false },
+          observe: 'القدرة غير الفعالة تساوي صفراً والقدرة الظاهرة تساوي الفعالة، فيكون التيار أقل ما يمكن (نحو 61A).'
+        }
+      ],
+      'transformer': [
+        {
+          title: 'رفع الجهد للنقل',
+          story: 'محول رافع بنسبة لفات 1:5 على مصدر 220V.',
+          state: { vp: 220, np: 100, ns: 500, rl: 100 },
+          observe: 'يرتفع الجهد إلى 1100V بينما يقل تيار الثانوي (11A) مقارنة بالابتدائي (55A).'
+        },
+        {
+          title: 'شاحن خافض 10:1',
+          story: 'محول خافض بنسبة لفات 10:1 على مصدر 220V.',
+          state: { vp: 220, np: 500, ns: 50, rl: 5 },
+          observe: 'ينخفض الجهد إلى 22V ويزيد تيار الثانوي (4.4A) مقارنة بالابتدائي (0.44A).'
+        },
+        {
+          title: 'محول عزل 1:1',
+          story: 'عدد اللفات متساوٍ في الملفين.',
+          state: { vp: 220, np: 200, ns: 200, rl: 20 },
+          observe: 'الجهد والتيار متساويان، فائدة هذا المحول هي العزل الكهربائي بين الدائرتين وليس تغيير الجهد.'
+        }
+      ],
+      'cable-sizing': [
+        {
+          title: 'مكيف 18A مسافة قصيرة',
+          story: 'مكيف يسحب 18A على كابل نحاس 6mm² وطول 30m في جو حرارته 40°C.',
+          state: { phase: '1P', mat: 'CU', i: 18, len: 30, size: 3, amb: 40 },
+          observe: 'هبوط الجهد نحو 3V (1.4%) والسعة المصححة نحو 40A، فالكابل مناسب.'
+        },
+        {
+          title: 'نفس المكيف بمسافة 120m',
+          story: 'الحمل والكابل نفسهما لكن الطول صار 120m.',
+          state: { phase: '1P', mat: 'CU', i: 18, len: 120, size: 3, amb: 40 },
+          observe: 'هبوط الجهد يرتفع إلى 12.6V (5.7%) فيتجاوز 5% ويفصل القاطع. الحل بمقطع أكبر (المقترح 16mm²).'
+        },
+        {
+          title: 'ورشة ثلاثية في 50°C',
+          story: 'حمل ثلاثي الأطوار 60A على كابل 16mm² طوله 60m في جو حرارته 50°C.',
+          state: { phase: '3P', mat: 'CU', i: 60, len: 60, size: 5, amb: 50 },
+          observe: 'الهبوط مقبول (1.8%) لكن السعة المصححة للحرارة نحو 54A أقل من 60A، فيفصل القاطع بسبب ارتفاع الحرارة.'
+        }
+      ]
+    };
+
+    // ==========================================
+    // منطق وضع "اكسر الدائرة" (فحص الأمان لكل درس)
+    // ==========================================
+    function checkLessonSafety(lesson) {
+      if (!lesson || !lesson.checkTrip) return null;
+      return lesson.checkTrip();
+    }
+
+    function evaluateBreaker(lesson) {
+      const overlay = document.getElementById('tripOverlay');
+      const wrapper = document.getElementById('canvasWrapper');
+      const reasonEl = document.getElementById('tripReasonText');
+      const toggleBtn = document.getElementById('breakerToggleBtn');
+
+      const tripReason = checkLessonSafety(lesson);
+
+      if (breakerEnabled && tripReason) {
+        isTripped = true;
+        reasonEl.innerHTML = tripReason;
+        overlay.classList.add('show');
+        wrapper.classList.add('tripped-border');
+        toggleBtn.className = 'action-btn breaker-tripped';
+        toggleBtn.innerHTML = '🛑 القاطع مفصول!';
+      } else {
+        isTripped = false;
+        overlay.classList.remove('show');
+        wrapper.classList.remove('tripped-border');
+        if (breakerEnabled) {
+          toggleBtn.className = 'action-btn breaker-on';
+          toggleBtn.innerHTML = '🛡️ القاطع: مفعّل';
+        } else {
+          toggleBtn.className = 'action-btn';
+          toggleBtn.innerHTML = '⚠️ القاطع: معطّل';
+        }
+      }
+    }
+
+    function refreshLessonUI(lesson) {
+      const controlsArea = document.getElementById('controlsArea');
+      const metersArea = document.getElementById('metersArea');
+      const onUpdate = () => {
+        lesson.updateMeters(metersArea);
+        evaluateBreaker(lesson);
+      };
+      lesson.renderControls(controlsArea, onUpdate);
+      onUpdate();
+    }
+
+    // أزرار التحكم في القاطع ومشاركة الدرس
+    document.getElementById('breakerToggleBtn').onclick = () => {
+      breakerEnabled = !breakerEnabled;
+      const cur = LESSONS.find(l => l.id === currentLessonId);
+      if (cur) refreshLessonUI(cur);
+    };
+
+    document.getElementById('resetBreakerBtn').onclick = () => {
+      const cur = LESSONS.find(l => l.id === currentLessonId);
+      if (!cur) return;
+      if (cur.safeState) sanitizeInto(cur, cur.safeState);
+      breakerEnabled = true;
+      refreshLessonUI(cur);
+    };
+
+    document.getElementById('bypassBreakerBtn').onclick = () => {
+      breakerEnabled = false;
+      const cur = LESSONS.find(l => l.id === currentLessonId);
+      if (cur) refreshLessonUI(cur);
+    };
+
+    document.getElementById('shareLessonBtn').onclick = async () => {
+      const cur = LESSONS.find(l => l.id === currentLessonId);
+      if (!cur) return;
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.searchParams.set('l', cur.id);
+      if (cur.state) {
+        Object.entries(cur.state).forEach(([k, v]) => {
+          if (LIMITS[cur.id] && (
+            (LIMITS[cur.id].num && LIMITS[cur.id].num[k]) ||
+            (LIMITS[cur.id].enums && LIMITS[cur.id].enums[k]) ||
+            (LIMITS[cur.id].bools && LIMITS[cur.id].bools.includes(k))
+          )) {
+            url.searchParams.set(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
+          }
+        });
+      }
+
+      const shareUrl = url.toString();
+      window.history.replaceState({}, '', shareUrl);
+
+      const btn = document.getElementById('shareLessonBtn');
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        btn.innerHTML = '✅ تم نسخ الرابط!';
+        setTimeout(() => { btn.innerHTML = '🔗 شارك الدرس'; }, 2200);
+      } catch (e) {
+        prompt('انسخ الرابط التالي لمشاركة الدرس بنفس القيم:', shareUrl);
+      }
+    };
+
+    function renderScenarios(lesson) {
+      const area = document.getElementById('scenarioArea');
+      const list = SCENARIOS[lesson.id] || [];
+      if (!list.length) {
+        area.style.display = 'none';
+        area.innerHTML = '';
+        return;
+      }
+      area.style.display = '';
+      area.innerHTML = `
+        <div class="scenario-label">🧪 حالات عملية — اضغط على حالة لتطبيقها على المحاكاة</div>
+        <div class="scenario-chips"></div>
+        <div class="scenario-note" style="display:none"></div>`;
+      const chips = area.querySelector('.scenario-chips');
+      const note = area.querySelector('.scenario-note');
+      list.forEach(sc => {
+        const b = document.createElement('button');
+        b.className = 'scenario-chip';
+        b.textContent = sc.title;
+        b.onclick = () => {
+          sanitizeInto(lesson, sc.state);
+          refreshLessonUI(lesson);
+          chips.querySelectorAll('.scenario-chip').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          note.innerHTML = `<p><strong>${sc.title}:</strong> ${sc.story}</p><p><span class="note-tag">👀 لاحظ:</span> ${sc.observe}</p>`;
+          note.style.display = '';
+        };
+        chips.appendChild(b);
+      });
+    }
+
+    // ===== حفظ التقدم في المتصفح (localStorage) =====
+    const STORAGE_KEY = 'engmshal_labs_progress_v1';
+    let progress = { quiz: {}, last: null };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!data || typeof data !== 'object') return;
+        if (typeof data.last === 'string') progress.last = data.last;
+        if (data.quiz && typeof data.quiz === 'object') {
+          Object.keys(QUIZZES).forEach(id => {
+            const saved = data.quiz[id];
+            if (!saved || typeof saved !== 'object') return;
+            const clean = {};
+            QUIZZES[id].forEach((item, qi) => {
+              const o = saved[qi];
+              if (Number.isInteger(o) && o >= 0 && o < item.options.length) clean[qi] = o;
+            });
+            progress.quiz[id] = clean;
+          });
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) {}
+    }
+
+    function getQuizAnswers(lessonId) {
+      if (!progress.quiz[lessonId]) progress.quiz[lessonId] = {};
+      return progress.quiz[lessonId];
+    }
+
+    function quizStats(lessonId) {
+      const qs = QUIZZES[lessonId] || [];
+      const ans = progress.quiz[lessonId] || {};
+      let answered = 0, correct = 0;
+      qs.forEach((item, qi) => {
+        if (ans[qi] !== undefined) {
+          answered++;
+          if (ans[qi] === item.answer) correct++;
+        }
+      });
+      return { total: qs.length, answered, correct, done: qs.length > 0 && answered === qs.length };
+    }
+
+    function renderQuiz(lesson) {
+      const box = document.getElementById('quizArea');
+      const questions = QUIZZES[lesson.id] || [];
+      if (!questions.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = '';
+
+      const ans = getQuizAnswers(lesson.id);
+      let answered = 0, correct = 0;
+      let html = '';
+
+      questions.forEach((item, qi) => {
+        const chosen = ans[qi];
+        const done = chosen !== undefined;
+        if (done) {
+          answered++;
+          if (chosen === item.answer) correct++;
+        }
+        html += `<div class="quiz-q"><p>${qi + 1}. ${item.q}</p><div class="quiz-opts">`;
+        item.options.forEach((opt, oi) => {
+          let cls = 'quiz-opt';
+          if (done && oi === item.answer) cls += ' correct';
+          else if (done && oi === chosen) cls += ' wrong';
+          const label = /[؀-ۿ]/.test(opt) ? opt : `<bdi dir="ltr">${opt}</bdi>`;
+          html += `<button class="${cls}" data-q="${qi}" data-o="${oi}" ${done ? 'disabled' : ''}>${label}</button>`;
+        });
+        html += `</div>`;
+        if (done) {
+          const ok = chosen === item.answer;
+          html += `<div class="quiz-explain ${ok ? 'ok' : 'no'}">${ok ? '✅ إجابة صحيحة. ' : '❌ إجابة غير صحيحة. '}${item.explain}</div>`;
+        }
+        html += `</div>`;
+      });
+
+      const finished = answered === questions.length;
+      const header = `<div class="quiz-title"><span>📝 اختبر فهمك</span><span class="quiz-score">${answered} / ${questions.length} أسئلة مُجابة</span></div>`;
+      let footer = '';
+      if (finished) {
+        const msg = correct === questions.length ? '🏆 ممتاز! أجبت على الكل بشكل صحيح'
+          : (correct >= 2 ? '👍 جيد، راجع السؤال الخاطئ في الملخص' : '📚 راجع الملخص وجرّب المحاكاة ثم أعد الاختبار');
+        footer = `<div class="quiz-footer"><span>النتيجة: ${correct} / ${questions.length} — ${msg}</span><button class="small-btn" id="quizRetry">إعادة الاختبار</button></div>`;
+      }
+
+      box.innerHTML = header + html + footer;
+
+      box.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.onclick = () => {
+          ans[Number(btn.dataset.q)] = Number(btn.dataset.o);
+          saveProgress();
+          buildSidebar();
+          renderQuiz(lesson);
+        };
+      });
+      const retry = document.getElementById('quizRetry');
+      if (retry) {
+        retry.onclick = () => {
+          progress.quiz[lesson.id] = {};
+          saveProgress();
+          buildSidebar();
+          renderQuiz(lesson);
+        };
+      }
+    }
+
+    // ==========================================
+    // بيانات وحسابات درس الكابلات
+    // ==========================================
+    const CABLE_SIZES = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120];
+    const CABLE_AMP_2 = [19.5, 27, 36, 46, 63, 85, 112, 138, 168, 213, 258, 299];
+    const CABLE_AMP_3 = [17.5, 24, 32, 41, 57, 76, 96, 119, 144, 184, 223, 259];
+    const AMBIENT_FACTOR = { 30: 1, 35: 0.94, 40: 0.87, 45: 0.79, 50: 0.71 };
+    const RHO = { CU: 0.0175, AL: 0.0282 };
+    const AL_AMP_FACTOR = 0.78;
+
+    function cableEval(s, sizeIdx) {
+      const three = s.phase === '3P';
+      const volts = three ? 380 : 220;
+      const area = CABLE_SIZES[sizeIdx];
+      const rOne = (RHO[s.mat] * s.len) / area;
+      const dropV = (three ? Math.sqrt(3) : 2) * s.i * rOne;
+      const dropPct = (dropV / volts) * 100;
+      const base = (three ? CABLE_AMP_3 : CABLE_AMP_2)[sizeIdx];
+      const amp = base * (s.mat === 'AL' ? AL_AMP_FACTOR : 1) * (AMBIENT_FACTOR[s.amb] || 1);
+      return {
+        volts, area, rOne, dropV, dropPct, amp,
+        overload: s.i > amp,
+        alSmall: s.mat === 'AL' && area < 16
+      };
+    }
+
+    const LESSONS = [
+      {
+        id: 'ohms',
+        group: 'المستوى 1: الأساسيات',
+        title: '01. قانون أوم والقدرة الكهربائية',
+        formula: 'I = V / R   |   P = V × I',
+        locked: false,
+        summary: '<strong>الملخص:</strong> الجهد (V) هو الضغط اللي يدفع الإلكترونات، والمقاومة (R) هي التضييق اللي يعيقها. إذا رفعت الجهد أو قللت المقاومة بزيادة، يرتفع التيار (I) وتتحول الطاقة الزائدة إلى حرارة عالية تحرق الحمل أو تفصل القاطع.',
+        state: { v: 12, r: 6 },
+        safeState: { v: 12, r: 6 },
+        checkTrip() {
+          const i = this.state.v / this.state.r;
+          const p = this.state.v * i;
+          if (p > 120) {
+            return `تجاوزت القدرة المسحوبة (<bdi dir="ltr">${p.toFixed(1)} W</bdi>) الحد الآمن للحمل (<bdi dir="ltr">120 W</bdi>) وتيار <bdi dir="ltr">${i.toFixed(1)} A</bdi>، ففصل القاطع الحراري/المغناطيسي لحماية الدائرة من الاحتراق.`;
+          }
+          return null;
+        },
+        renderControls(container, onUpdate) {
+          container.innerHTML = `
+            <div class="control-item">
+              <label>الجهد الكهربائي (Voltage) <strong id="vVal">${this.state.v} V</strong></label>
+              <input type="range" min="1" max="48" value="${this.state.v}" id="vSlider">
+            </div>
+            <div class="control-item">
+              <label>المقاومة (Resistance) <strong id="rVal">${this.state.r} Ω</strong></label>
+              <input type="range" min="1" max="30" value="${this.state.r}" id="rSlider">
+            </div>
+          `;
+          document.getElementById('vSlider').oninput = (e) => {
+            this.state.v = Number(e.target.value);
+            document.getElementById('vVal').textContent = `${this.state.v} V`;
+            onUpdate();
+          };
+          document.getElementById('rSlider').oninput = (e) => {
+            this.state.r = Number(e.target.value);
+            document.getElementById('rVal').textContent = `${this.state.r} Ω`;
+            onUpdate();
+          };
+        },
+        updateMeters(container) {
+          const i = this.state.v / this.state.r;
+          const p = this.state.v * i;
+          const overload = p > 120;
+          container.innerHTML = `
+            <div class="meter-card"><span>التيار (Current)</span><strong>${i.toFixed(2)} A</strong></div>
+            <div class="meter-card"><span>القدرة (Power)</span><strong style="color:${overload ? '#ff4d4f' : '#2ecc71'}">${p.toFixed(1)} W</strong></div>
+            <div class="meter-card"><span>حالة الحمل</span><strong style="color:${overload ? '#ff4d4f' : '#d4af37'}">${overload ? 'خطر احتراق 🔥' : 'آمن ✅'}</strong></div>
+          `;
+        },
+        draw(ctx, w, h, t) {
+          const { v, r } = this.state;
+          const i = v / r;
+          const p = v * i;
+          const padX = w * 0.18, padY = h * 0.22;
+          const boxW = w * 0.64, boxH = h * 0.56;
+
+          ctx.strokeStyle = isTripped ? '#ff4d4f' : '#3a3f54';
+          ctx.lineWidth = 8;
+          ctx.strokeRect(padX, padY, boxW, boxH);
+
+          if (!isTripped) {
+            const speed = Math.min(i * 18, 260);
+            const perimeter = 2 * (boxW + boxH);
+            const count = 24;
+            ctx.fillStyle = p > 120 ? '#ff4d4f' : '#00d2ff';
+
+            for (let k = 0; k < count; k++) {
+              let d = ((k / count) * perimeter + t * speed) % perimeter;
+              let x, y;
+              if (d < boxW) { x = padX + d; y = padY; }
+              else if (d < boxW + boxH) { x = padX + boxW; y = padY + (d - boxW); }
+              else if (d < 2 * boxW + boxH) { x = padX + boxW - (d - boxW - boxH); y = padY + boxH; }
+              else { x = padX; y = padY + boxH - (d - 2 * boxW - boxH); }
+
+              ctx.beginPath();
+              ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          ctx.fillStyle = '#12141c';
+          ctx.fillRect(padX - 28, h / 2 - 35, 56, 70);
+          ctx.strokeStyle = '#d4af37';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(padX - 28, h / 2 - 35, 56, 70);
+          ctx.fillStyle = '#d4af37';
+          ctx.font = 'bold 14px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${v}V`, padX, h / 2 + 5);
+
+          const glow = isTripped ? 0 : Math.min(p / 100, 1);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(padX + boxW, h / 2, 26, 0, Math.PI * 2);
+          ctx.fillStyle = isTripped ? '#181b26' : (p > 120 ? 'rgba(255, 77, 79, 0.85)' : `rgba(212, 175, 55, ${0.15 + glow * 0.85})`);
+          ctx.shadowColor = p > 120 ? '#ff4d4f' : '#d4af37';
+          ctx.shadowBlur = glow * 35;
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 12px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${r}Ω`, padX + boxW, h / 2 + 4);
+        }
+      },
+
+      {
+        id: 'ac-dc',
+        group: 'المستوى 1: الأساسيات',
+        title: '02. التيار المستمر (DC) والمتردد (AC)',
+        formula: 'V_rms = V_peak / √2   (≈ 0.707 × V_peak)',
+        locked: false,
+        summary: '<strong>الملخص:</strong> تيار <strong>DC</strong> ثابت الاتجاه والقيمة مثل البطاريات، أما <strong>AC</strong> فيُكمل 50 أو 60 دورة كاملة بالثانية (Hz) ويعكس اتجاهه مرتين في كل دورة، ليسهل رفعه وخفضه بالمحولات لمسافات بعيدة. جهد البيت (220V) هو القيمة الفعالة (RMS) وليس القمة.',
+        state: { mode: 'AC', vPeak: 311, freq: 60 },
+        renderControls(container, onUpdate) {
+          container.innerHTML = `
+            <div class="control-item">
+              <label>نوع التيار (Source Type)</label>
+              <div class="toggle-group">
+                <button class="toggle-btn ${this.state.mode === 'AC' ? 'selected' : ''}" id="btnAC">متردد (AC)</button>
+                <button class="toggle-btn ${this.state.mode === 'DC' ? 'selected' : ''}" id="btnDC">مستمر (DC)</button>
+              </div>
+            </div>
+            <div class="control-item">
+              <label>الجهد الأقصى (V_peak) <strong id="vpVal">${this.state.vPeak} V</strong></label>
+              <input type="range" min="12" max="400" value="${this.state.vPeak}" id="vpSlider">
+            </div>
+            <div class="control-item" id="freqBox" style="opacity:${this.state.mode === 'AC' ? 1 : 0.35}">
+              <label>التردد (Frequency) <strong id="fVal">${this.state.freq} Hz</strong></label>
+              <input type="range" min="10" max="100" step="10" value="${this.state.freq}" id="fSlider" ${this.state.mode === 'DC' ? 'disabled' : ''}>
+            </div>
+          `;
+          document.getElementById('btnAC').onclick = () => {
+            this.state.mode = 'AC';
+            this.renderControls(container, onUpdate);
+            onUpdate();
+          };
+          document.getElementById('btnDC').onclick = () => {
+            this.state.mode = 'DC';
+            this.renderControls(container, onUpdate);
+            onUpdate();
+          };
+          document.getElementById('vpSlider').oninput = (e) => {
+            this.state.vPeak = Number(e.target.value);
+            document.getElementById('vpVal').textContent = `${this.state.vPeak} V`;
+            onUpdate();
+          };
+          document.getElementById('fSlider').oninput = (e) => {
+            this.state.freq = Number(e.target.value);
+            document.getElementById('fVal').textContent = `${this.state.freq} Hz`;
+            onUpdate();
+          };
+        },
+        updateMeters(container) {
+          const { mode, vPeak, freq } = this.state;
+          const vRms = mode === 'AC' ? (vPeak / Math.SQRT2) : vPeak;
+          container.innerHTML = `
+            <div class="meter-card"><span>القيمة العظمى (V_peak)</span><strong>${vPeak} V</strong></div>
+            <div class="meter-card"><span>الجهد الفعال (V_rms)</span><strong style="color:#d4af37">${vRms.toFixed(1)} V</strong></div>
+            <div class="meter-card"><span>التردد (Frequency)</span><strong>${mode === 'AC' ? freq + ' Hz' : '0 Hz (ثابت)'}</strong></div>
+          `;
+        },
+        draw(ctx, w, h, t) {
+          const { mode, vPeak, freq } = this.state;
+          const midY = h * 0.45;
+          const amp = (vPeak / 400) * (h * 0.32);
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(20, midY);
+          ctx.lineTo(w - 20, midY);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#d4af37';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let x = 20; x < w - 20; x++) {
+            let y;
+            if (mode === 'AC') {
+              const phase = (x * 0.015 * (freq / 30)) - (t * (freq / 15));
+              y = midY - Math.sin(phase) * amp;
+            } else {
+              y = midY - amp;
+            }
+            if (x === 20) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          const wireY = h - 35;
+          ctx.strokeStyle = '#2b3040';
+          ctx.lineWidth = 10;
+          ctx.beginPath();
+          ctx.moveTo(40, wireY);
+          ctx.lineTo(w - 40, wireY);
+          ctx.stroke();
+
+          const wireW = w - 80;
+          ctx.fillStyle = '#00d2ff';
+          for (let k = 0; k < 18; k++) {
+            let baseX = 40 + (k / 18) * wireW;
+            let x;
+            if (mode === 'AC') {
+              x = baseX + Math.sin(t * (freq / 12)) * 18;
+            } else {
+              x = 40 + (((k / 18) * wireW + t * 90) % wireW);
+            }
+            ctx.beginPath();
+            ctx.arc(x, wireY, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      },
+
+      {
+        id: 'star-delta',
+        group: 'المستوى 2: القوى والآلات',
+        title: '03. توصيل ستار (Star) ودلتا (Delta)',
+        formula: 'Star: V_L = √3 × V_P   |   Delta: I_L = √3 × I_P',
+        locked: false,
+        summary: '<strong>الملخص:</strong> في <strong>Star (Y)</strong> يأخذ كل ملف جهد أقل (220V بدل 380V) فينخفض تيار البداية إلى <strong>الثلث (33%)</strong> لحماية المحرك والشبكة. وبعد دوران المحرك نبدل إلى <strong>Delta (Δ)</strong> ليأخذ كامل الجهد ويعطي عزمه الكامل.',
+        state: { conn: 'STAR', vLine: 380, zPhase: 20 },
+        renderControls(container, onUpdate) {
+          container.innerHTML = `
+            <div class="control-item">
+              <label>طريقة التوصيل (Connection)</label>
+              <div class="toggle-group">
+                <button class="toggle-btn ${this.state.conn === 'STAR' ? 'selected' : ''}" id="btnStar">Star (Y) - إقلاع</button>
+                <button class="toggle-btn ${this.state.conn === 'DELTA' ? 'selected' : ''}" id="btnDelta">Delta (Δ) - تشغيل</button>
+              </div>
+            </div>
+            <div class="control-item">
+              <label>جهد المصدر (Line Voltage) <strong id="vlVal">${this.state.vLine} V</strong></label>
+              <input type="range" min="220" max="480" step="10" value="${this.state.vLine}" id="vlSlider">
+            </div>
+          `;
+          document.getElementById('btnStar').onclick = () => {
+            this.state.conn = 'STAR';
+            this.renderControls(container, onUpdate);
+            onUpdate();
+          };
+          document.getElementById('btnDelta').onclick = () => {
+            this.state.conn = 'DELTA';
+            this.renderControls(container, onUpdate);
+            onUpdate();
+          };
+          document.getElementById('vlSlider').oninput = (e) => {
+            this.state.vLine = Number(e.target.value);
+            document.getElementById('vlVal').textContent = `${this.state.vLine} V`;
+            onUpdate();
+          };
+        },
+        updateMeters(container) {
+          const { conn, vLine, zPhase } = this.state;
+          const vP = conn === 'STAR' ? (vLine / Math.sqrt(3)) : vLine;
+          const iPhase = vP / zPhase;
+          const iLine = conn === 'STAR' ? iPhase : (iPhase * Math.sqrt(3));
+
+          container.innerHTML = `
+            <div class="meter-card"><span>جهد الملف الواحد (V_Phase)</span><strong>${vP.toFixed(0)} V</strong></div>
+            <div class="meter-card"><span>تيار الخط المسحوب (I_Line)</span><strong style="color:${conn === 'STAR' ? '#2ecc71' : '#d4af37'}">${iLine.toFixed(1)} A</strong></div>
+            <div class="meter-card"><span>نسبة التيار والعزم</span><strong>${conn === 'STAR' ? '33% (بداية ناعمة)' : '100% (قدرة كاملة)'}</strong></div>
+          `;
+        },
+        draw(ctx, w, h, t) {
+          const { conn } = this.state;
+          const cx = w / 2, cy = h / 2 + 10;
+          const r = 95;
+
+          const angles = [-Math.PI / 2, Math.PI / 6, (5 * Math.PI) / 6];
+          const labels = ['L1 (R)', 'L2 (S)', 'L3 (T)'];
+          const colors = ['#ff4d4f', '#f1c40f', '#3498db'];
+
+          const pts = angles.map(a => ({
+            x: cx + r * Math.cos(a),
+            y: cy + r * Math.sin(a)
+          }));
+
+          ctx.lineWidth = 4;
+          ctx.textAlign = 'center';
+
+          if (conn === 'STAR') {
+            pts.forEach((p, idx) => {
+              ctx.strokeStyle = colors[idx];
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(p.x, p.y);
+              ctx.stroke();
+            });
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#d4af37';
+            ctx.font = 'bold 13px monospace';
+            ctx.fillText('N', cx + 16, cy + 4);
+          } else {
+            for (let i = 0; i < 3; i++) {
+              const p1 = pts[i];
+              const p2 = pts[(i + 1) % 3];
+              ctx.strokeStyle = colors[i];
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.stroke();
+            }
+          }
+
+          pts.forEach((p, idx) => {
+            ctx.fillStyle = colors[idx];
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f1f3f5';
+            ctx.font = 'bold 13px monospace';
+            ctx.fillText(labels[idx], p.x, p.y - 14);
+          });
+        }
+      },
+
+      {
+        id: 'series-parallel',
+        group: 'المستوى 1: الأساسيات',
+        title: '04. التوصيل على التوالي والتوازي',
+        formula: 'Series: R = R₁ + R₂   |   Parallel: R = (R₁×R₂) / (R₁+R₂)',
+        locked: false,
+        summary: '<strong>الملخص:</strong> في <strong>التوالي</strong> يمر نفس التيار في كل العناصر ويتوزع الجهد بينها، وإذا انقطع عنصر واحد تنطفئ الدائرة كلها. في <strong>التوازي</strong> يقع نفس الجهد على كل فرع ويتوزع التيار بينها، ولذلك تُوصَّل أحمال البيت على التوازي، وتكون المقاومة المكافئة دائماً أقل من أصغر مقاومة.',
+        state: { mode: 'SERIES', v: 24, r1: 10, r2: 20 },
+        safeState: { mode: 'PARALLEL', v: 24, r1: 10, r2: 20 },
+        checkTrip() {
+          const { mode, v, r1, r2 } = this.state;
+          const it = mode === 'SERIES' ? v / (r1 + r2) : (v / r1) + (v / r2);
+          if (it > 15) {
+            return `التيار الكلي المسحوب (<bdi dir="ltr">${it.toFixed(1)} A</bdi>) تجاوز سعة القاطع الرئيسي (<bdi dir="ltr">15 A</bdi>) بسبب انخفاض المقاومة المكافئة.`;
+          }
+          return null;
+        },
+        renderControls(container, onUpdate) {
+          container.innerHTML = `
+            <div class="control-item">
+              <label>طريقة التوصيل (Connection)</label>
+              <div class="toggle-group">
+                <button class="toggle-btn ${this.state.mode === 'SERIES' ? 'selected' : ''}" id="btnSeries">توالي (Series)</button>
+                <button class="toggle-btn ${this.state.mode === 'PARALLEL' ? 'selected' : ''}" id="btnParallel">توازي (Parallel)</button>
+              </div>
+            </div>
+            <div class="control-item">
+              <label>جهد المصدر (Voltage) <strong id="spVVal">${this.state.v} V</strong></label>
+              <input type="range" min="1" max="48" value="${this.state.v}" id="spVSlider">
+            </div>
+            <div class="control-item">
+              <label>المقاومة الأولى (R1) <strong id="spR1Val">${this.state.r1} Ω</strong></label>
+              <input type="range" min="1" max="50" value="${this.state.r1}" id="spR1Slider">
+            </div>
+            <div class="control-item">
+              <label>المقاومة الثانية (R2) <strong id="spR2Val">${this.state.r2} Ω</strong></label>
+              <input type="range" min="1" max="50" value="${this.state.r2}" id="spR2Slider">
+            </div>
+          `;
+          document.getElementById('btnSeries').onclick = () => {
+            this.state.mode = 'SERIES';
+            this.renderControls(container, onUpdate);
+            onUpdate();
+          };
+          document.getElementById('btnParallel').onclick = () => {
+            this.state.mode = 'PARALLEL';
+            this.renderControls(container, onUpdate);
+            onUpdate();
+          };
+          document.getElementById('spVSlider').oninput = (e) => {
+            this.state.v = Number(e.target.value);
+            document.getElementById('spVVal').textContent = `${this.state.v} V`;
+            onUpdate();
+          };
+          document.getElementById('spR1Slider').oninput = (e) => {
+            this.state.r1 = Number(e.target.value);
+            document.getElementById('spR1Val').textContent = `${this.state.r1} Ω`;
+            onUpdate();
+          };
+          document.getElementById('spR2Slider').oninput = (e) => {
+            this.state.r2 = Number(e.target.value);
+            document.getElementById('spR2Val').textContent = `${this.state.r2} Ω`;
+            onUpdate();
+          };
+        },
+        updateMeters(container) {
+          const { mode, v, r1, r2 } = this.state;
+          if (mode === 'SERIES') {
+            const req = r1 + r2;
+            const i = v / req;
+            container.innerHTML = `
+              <div class="meter-card"><span>المقاومة المكافئة (R_eq)</span><strong style="color:#d4af37">${req.toFixed(1)} Ω</strong></div>
+              <div class="meter-card"><span>التيار الكلي (متساوٍ)</span><strong>${i.toFixed(2)} A</strong></div>
+              <div class="meter-card"><span>جهد R1</span><strong style="color:#ff9f43">${(i * r1).toFixed(1)} V</strong></div>
+              <div class="meter-card"><span>جهد R2</span><strong style="color:#a29bfe">${(i * r2).toFixed(1)} V</strong></div>
+            `;
+          } else {
+            const req = (r1 * r2) / (r1 + r2);
+            const i1 = v / r1, i2 = v / r2;
+            container.innerHTML = `
+              <div class="meter-card"><span>المقاومة المكافئة (R_eq)</span><strong style="color:#d4af37">${req.toFixed(2)} Ω</strong></div>
+              <div class="meter-card"><span>التيار الكلي (I_total)</span><strong>${(i1 + i2).toFixed(2)} A</strong></div>
+              <div class="meter-card"><span>تيار الفرع R1</span><strong style="color:#ff9f43">${i1.toFixed(2)} A</strong></div>
+              <div class="meter-card"><span>تيار الفرع R2</span><strong style="color:#a29bfe">${i2.toFixed(2)} A</strong></div>
+            `;
+          }
+        },
+        draw(ctx, w, h, t) {
+          const { mode, v, r1, r2 } = this.state;
+          const speedOf = (i) => Math.min(30 + i * 40, 260);
+          const flowColor = '#00d2ff';
+          const xL = w * 0.14, yT = h * 0.2, yB = h * 0.8;
+          const midY = (yT + yB) / 2;
+
+          ctx.strokeStyle = isTripped ? '#ff4d4f' : '#3a3f54';
+          ctx.lineWidth = 8;
+
+          if (mode === 'SERIES') {
+            const xR = w * 0.86;
+            const sp = speedOf(v / (r1 + r2));
+            ctx.strokeRect(xL, yT, xR - xL, yB - yT);
+
+            drawFlow(ctx, xL, yT, xR, yT, sp, t, flowColor);
+            drawFlow(ctx, xR, yT, xR, yB, sp, t, flowColor);
+            drawFlow(ctx, xR, yB, xL, yB, sp, t, flowColor);
+            drawFlow(ctx, xL, yB, xL, yT, sp, t, flowColor);
+
+            drawBattery(ctx, xL, midY, `${v}V`);
+            drawResistor(ctx, xL + (xR - xL) * 0.3, yT, 76, 32, `R1=${r1}Ω`, '#ff9f43');
+            drawResistor(ctx, xL + (xR - xL) * 0.7, yT, 76, 32, `R2=${r2}Ω`, '#a29bfe');
+          } else {
+            const x1 = xL + (w * 0.72) * 0.45;
+            const x2 = xL + (w * 0.72) * 0.85;
+            const i1 = v / r1, i2 = v / r2, it = i1 + i2;
+            const spT = speedOf(it), sp1 = speedOf(i1), sp2 = speedOf(i2);
+
+            ctx.beginPath();
+            ctx.moveTo(xL, yB); ctx.lineTo(xL, yT); ctx.lineTo(x2, yT);
+            ctx.moveTo(xL, yB); ctx.lineTo(x2, yB);
+            ctx.moveTo(x1, yT); ctx.lineTo(x1, yB);
+            ctx.moveTo(x2, yT); ctx.lineTo(x2, yB);
+            ctx.stroke();
+
+            drawFlow(ctx, xL, yB, xL, yT, spT, t, flowColor);
+            drawFlow(ctx, xL, yT, x1, yT, spT, t, flowColor);
+            drawFlow(ctx, x1, yT, x2, yT, sp2, t, flowColor);
+            drawFlow(ctx, x1, yT, x1, yB, sp1, t, flowColor);
+            drawFlow(ctx, x2, yT, x2, yB, sp2, t, flowColor);
+            drawFlow(ctx, x2, yB, x1, yB, sp2, t, flowColor);
+            drawFlow(ctx, x1, yB, xL, yB, spT, t, flowColor);
+
+            drawBattery(ctx, xL, midY, `${v}V`);
+            drawResistor(ctx, x1, midY, 76, 44, `R1=${r1}Ω`, '#ff9f43');
+            drawResistor(ctx, x2, midY, 76, 44, `R2=${r2}Ω`, '#a29bfe');
+          }
+        }
+      },
+
+      {
+        id: 'power-factor',
+        group: 'المستوى 2: القوى والآلات',
+        title: '05. معامل القدرة (Power Factor)',
+        formula: 'S² = P² + Q²   |   cos φ = P / S',
+        locked: false,
+        summary: '<strong>الملخص:</strong> الأحمال الحثية مثل المحركات تسحب قدرة فعالة (P) تنجز الشغل، وقدرة غير فعالة (Q) لتكوين المجال المغناطيسي. كلما قلّ معامل القدرة زاد التيار المسحوب لنفس القدرة الفعالة، فتزيد الخسائر وأحجام الكابلات، وقد تفرض شركة الكهرباء غرامة. الحل تركيب بنك مكثفات يوفّر القدرة غير الفعالة محلياً.',
+        state: { p: 50, pf: 0.75, correct: false, target: 0.95 },
+        calc() {
+          const { p, pf, correct, target } = this.state;
+          const q1 = p * Math.tan(Math.acos(pf));
+          const useCorr = correct && pf < target;
+          const pfNew = useCorr ? target : pf;
+          const q2 = p * Math.tan(Math.acos(pfNew));
+          const s = p / pfNew;
+          const i = (p * 1000) / (Math.sqrt(3) * 380 * pfNew);
+          return { q1, q2, qc: q1 - q2, pfNew, s, i, useCorr };
+        },
+        renderControls(container, onUpdate) {
+          container.innerHTML = `
+            <div class="control-item">
+              <label>القدرة الفعالة (P) <strong id="pVal">${this.state.p} kW</strong></label>
+              <input type="range" min="5" max="100" value="${this.state.p}" id="pSlider">
+            </div>
+            <div class="control-item">
+              <label>معامل قدرة الحمل (cos φ) <strong id="pfVal">${this.state.pf.toFixed(2)}</strong></label>
+              <input type="range" min="0.5" max="1" step="0.01" value="${this.state.pf}" id="pfSlider">
+            </div>
+            <div class="control-item">
+              <label>تحسين معامل القدرة</label>
+              <div class="toggle-group">
+                <button class="toggle-btn ${!this.state.correct ? 'selected' : ''}" id="btnNoCorr">بدون تحسين</button>
+                <button class="toggle-btn ${this.state.correct ? 'selected' : ''}" id="btnCorr">بنك مكثفات (0.95)</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('btnNoCorr').onclick = () => {
+            this.state.correct = false;
+            this.renderControls(container, onUpdate);
+            onUpdate();
+          };
+          document.getElementById('btnCorr').onclick = () => {
+            this.state.correct = true;
+            this.renderControls(container, onUpdate);
+            onUpdate();
+          };
+          document.getElementById('pSlider').oninput = (e) => {
+            this.state.p = Number(e.target.value);
+            document.getElementById('pVal').textContent = `${this.state.p} kW`;
+            onUpdate();
+          };
+          document.getElementById('pfSlider').oninput = (e) => {
+            this.state.pf = Number(e.target.value);
+            document.getElementById('pfVal').textContent = this.state.pf.toFixed(2);
+            onUpdate();
+          };
+        },
+        updateMeters(container) {
+          const c = this.calc();
+          const pfColor = c.pfNew < 0.85 ? '#ff4d4f' : (c.pfNew < 0.9 ? '#d4af37' : '#2ecc71');
+          container.innerHTML = `
+            <div class="meter-card"><span>القدرة الظاهرة (S)</span><strong>${c.s.toFixed(1)} kVA</strong></div>
+            <div class="meter-card"><span>القدرة غير الفعالة (Q)</span><strong style="color:#ff4d4f">${c.q2.toFixed(1)} kVAr</strong></div>
+            <div class="meter-card"><span>تيار الخط (380V ثلاثي)</span><strong>${c.i.toFixed(0)} A</strong></div>
+            <div class="meter-card"><span>معامل القدرة</span><strong style="color:${pfColor}">${c.pfNew.toFixed(2)}</strong></div>
+            ${c.useCorr ? `<div class="meter-card"><span>سعة المكثفات المطلوبة</span><strong style="color:#2ecc71">${c.qc.toFixed(1)} kVAr</strong></div>` : ''}
+          `;
+        },
+        draw(ctx, w, h, t) {
+          const { p } = this.state;
+          const c = this.calc();
+          const ox = w * 0.18, oy = h * 0.84;
+          const k = Math.min((w * 0.5) / p, (h * 0.62) / Math.max(c.q1, p * 0.25));
+          const px = ox + p * k;
+          const yq1 = oy - c.q1 * k;
+          const yq2 = oy - c.q2 * k;
+          const yTop = c.useCorr ? yq2 : yq1;
+
+          const line = (x1, y1, x2, y2, color) => {
+            ctx.strokeStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          };
+
+          ctx.lineWidth = 4;
+          ctx.font = 'bold 13px monospace';
+
+          line(ox, oy, px, oy, '#00d2ff');
+          line(px, oy, px, yq1, '#ff4d4f');
+          ctx.setLineDash(c.useCorr ? [8, 6] : []);
+          line(ox, oy, px, yq1, '#d4af37');
+          ctx.setLineDash([]);
+
+          if (c.useCorr) {
+            line(px, yq1, px, yq2, '#2ecc71');
+            line(ox, oy, px, yq2, '#ffffff');
+          }
+
+          const phi = Math.acos(c.pfNew);
+          ctx.strokeStyle = '#9aa0a6';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 42, -phi, 0);
+          ctx.stroke();
+          ctx.fillStyle = '#9aa0a6';
+          ctx.textAlign = 'left';
+          ctx.fillText('φ', ox + 48, oy - 8);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#00d2ff';
+          ctx.fillText(`P = ${p} kW`, (ox + px) / 2, oy + 20);
+
+          ctx.textAlign = 'left';
+          if (c.useCorr) {
+            ctx.fillStyle = '#ff4d4f';
+            ctx.fillText(`Q = ${c.q2.toFixed(1)} kVAr`, px + 10, (oy + yq2) / 2 + 4);
+            ctx.fillStyle = '#2ecc71';
+            ctx.fillText(`Qc = ${c.qc.toFixed(1)} kVAr`, px + 10, (yq1 + yq2) / 2 + 4);
+          } else {
+            ctx.fillStyle = '#ff4d4f';
+            ctx.fillText(`Q = ${c.q1.toFixed(1)} kVAr`, px + 10, (oy + yq1) / 2 + 4);
+          }
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = c.useCorr ? '#ffffff' : '#d4af37';
+          ctx.fillText(`S = ${c.s.toFixed(1)} kVA`, (ox + px) / 2 - 10, (oy + yTop) / 2 - 10);
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = c.pfNew < 0.85 ? '#ff4d4f' : (c.pfNew < 0.9 ? '#d4af37' : '#2ecc71');
+          ctx.font = 'bold 16px monospace';
+          ctx.fillText(`cos φ = ${c.pfNew.toFixed(2)}`, 20, 30);
+        }
+      },
+
+      {
+        id: 'transformer',
+        group: 'المستوى 2: القوى والآلات',
+        title: '06. مبدأ عمل المحولات (Transformers)',
+        formula: 'Vs / Vp = Ns / Np   |   Ip / Is = Ns / Np',
+        locked: false,
+        summary: '<strong>الملخص:</strong> المحول ينقل الطاقة بين ملفين عبر الفيض المغناطيسي في القلب الحديدي دون توصيل كهربائي مباشر، ويعمل مع التيار المتردد فقط. نسبة الجهد تساوي نسبة اللفات، والتيار يتناسب عكسياً معها، فتبقى القدرة ثابتة تقريباً (مع إهمال الفقد). رفع الجهد يقلل التيار وبالتالي خسائر النقل، ولذلك يُرفع الجهد في محطات التوليد ويُخفض عند المستهلك.',
+        state: { vp: 220, np: 100, ns: 200, rl: 20 },
+        renderControls(container, onUpdate) {
+          container.innerHTML = `
+            <div class="control-item">
+              <label>جهد الملف الابتدائي (Vp) <strong id="tVpVal">${this.state.vp} V</strong></label>
+              <input type="range" min="12" max="440" value="${this.state.vp}" id="tVpSlider">
+            </div>
+            <div class="control-item">
+              <label>لفات الابتدائي (Np) <strong id="tNpVal">${this.state.np}</strong></label>
+              <input type="range" min="50" max="500" step="10" value="${this.state.np}" id="tNpSlider">
+            </div>
+            <div class="control-item">
+              <label>لفات الثانوي (Ns) <strong id="tNsVal">${this.state.ns}</strong></label>
+              <input type="range" min="50" max="500" step="10" value="${this.state.ns}" id="tNsSlider">
+            </div>
+            <div class="control-item">
+              <label>مقاومة الحمل (R_load) <strong id="tRlVal">${this.state.rl} Ω</strong></label>
+              <input type="range" min="5" max="100" value="${this.state.rl}" id="tRlSlider">
+            </div>
+          `;
+          document.getElementById('tVpSlider').oninput = (e) => {
+            this.state.vp = Number(e.target.value);
+            document.getElementById('tVpVal').textContent = `${this.state.vp} V`;
+            onUpdate();
+          };
+          document.getElementById('tNpSlider').oninput = (e) => {
+            this.state.np = Number(e.target.value);
+            document.getElementById('tNpVal').textContent = this.state.np;
+            onUpdate();
+          };
+          document.getElementById('tNsSlider').oninput = (e) => {
+            this.state.ns = Number(e.target.value);
+            document.getElementById('tNsVal').textContent = this.state.ns;
+            onUpdate();
+          };
+          document.getElementById('tRlSlider').oninput = (e) => {
+            this.state.rl = Number(e.target.value);
+            document.getElementById('tRlVal').textContent = `${this.state.rl} Ω`;
+            onUpdate();
+          };
+        },
+        updateMeters(container) {
+          const { vp, np, ns, rl } = this.state;
+          const vs = (vp * ns) / np;
+          const is = vs / rl;
+          const ip = (is * ns) / np;
+          const type = ns > np ? 'رافع (Step-Up)' : (ns < np ? 'خافض (Step-Down)' : 'عازل (1:1)');
+          const typeColor = ns > np ? '#ff7a45' : (ns < np ? '#2ecc71' : '#a29bfe');
+          container.innerHTML = `
+            <div class="meter-card"><span>جهد الثانوي (Vs)</span><strong style="color:${typeColor}">${vs.toFixed(0)} V</strong></div>
+            <div class="meter-card"><span>تيار الثانوي (Is)</span><strong>${is.toFixed(2)} A</strong></div>
+            <div class="meter-card"><span>تيار الابتدائي (Ip)</span><strong>${ip.toFixed(2)} A</strong></div>
+            <div class="meter-card"><span>القدرة المنقولة</span><strong>${(vs * is).toFixed(0)} W</strong></div>
+            <div class="meter-card"><span>نوع المحول</span><strong style="color:${typeColor}">${type}</strong></div>
+          `;
+        },
+        draw(ctx, w, h, t) {
+          const { vp, np, ns } = this.state;
+          const vs = (vp * ns) / np;
+          const coreX = w * 0.27, coreW = w * 0.46, coreY = h * 0.14, coreH = h * 0.7, leg = 34;
+          const secColor = ns > np ? '#ff7a45' : (ns < np ? '#2ecc71' : '#a29bfe');
+
+          ctx.fillStyle = '#2b3040';
+          ctx.fillRect(coreX, coreY, coreW, coreH);
+          ctx.fillStyle = '#07080b';
+          ctx.fillRect(coreX + leg, coreY + leg, coreW - 2 * leg, coreH - 2 * leg);
+
+          const pulse = Math.sin(t * 3);
+          const x0 = coreX + leg / 2, y0 = coreY + leg / 2;
+          const rw = coreW - leg, rh = coreH - leg;
+          const per = 2 * (rw + rh);
+          ctx.fillStyle = `rgba(0, 210, 255, ${0.45 + 0.45 * Math.abs(pulse)})`;
+          for (let k = 0; k < 16; k++) {
+            const pt = pointOnRect(x0, y0, rw, rh, (k / 16) * per + pulse * 45);
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const drawCoil = (legX, turns, color) => {
+            const top = coreY + 30, bottom = coreY + coreH - 30;
+            const step = (bottom - top) / turns;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            for (let i = 0; i < turns; i++) {
+              const y = top + i * step;
+              ctx.beginPath();
+              ctx.moveTo(legX - 9, y + step * 0.8);
+              ctx.lineTo(legX + leg + 9, y);
+              ctx.stroke();
+            }
+          };
+          drawCoil(coreX, Math.max(2, Math.round(np / 30)), '#d4af37');
+          drawCoil(coreX + coreW - leg, Math.max(2, Math.round(ns / 30)), secColor);
+
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 13px monospace';
+          const lx = coreX + leg / 2, rx = coreX + coreW - leg / 2;
+          ctx.fillStyle = '#d4af37';
+          ctx.fillText(`Vp = ${vp} V`, lx, coreY - 12);
+          ctx.fillText(`Np = ${np}`, lx, coreY + coreH + 22);
+          ctx.fillStyle = secColor;
+          ctx.fillText(`Vs = ${vs.toFixed(0)} V`, rx, coreY - 12);
+          ctx.fillText(`Ns = ${ns}`, rx, coreY + coreH + 22);
+
+          ctx.fillStyle = '#9aa0a6';
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.fillText('الفيض المغناطيسي Φ', w / 2, h / 2 + 4);
+        }
+      },
+
+      {
+        id: 'cable-sizing',
+        group: 'المستوى 3: الحماية والتمديدات',
+        title: '07. اختيار مقطع الكابل وهبوط الجهد',
+        formula: 'ΔV = 2·I·ρ·L / A  (1Φ)   |   ΔV = √3·I·ρ·L / A  (3Φ)',
+        locked: false,
+        summary: '<strong>الملخص:</strong> يجب أن يحقق الكابل شرطين معاً: <strong>السعة التحميلية</strong> بعد تصحيحها لحرارة الجو أعلى من تيار الحمل، و<strong>هبوط الجهد</strong> ضمن الحد المسموح (غالباً 3% للإنارة و5% لبقية الأحمال حسب الكود المعتمد). يزداد الهبوط مع الطول والتيار ويقل بزيادة المقطع. هذه محاكاة تعليمية بقيم تقريبية، والتصميم الفعلي يعتمد على جداول الكود (SBC/IEC) وطريقة التركيب.',
+        state: { phase: '1P', mat: 'CU', i: 32, len: 50, size: 3, amb: 30 },
+        safeState: { phase: '1P', mat: 'CU', i: 32, len: 30, size: 3, amb: 30 },
+        checkTrip() {
+          const c = this.calc();
+          if (c.alSmall) {
+            return `لا يُسمح باستخدام موصلات الألمنيوم بمقطع أقل من <bdi dir="ltr">16 mm²</bdi> في تمديدات المباني لضعفها الميكانيكي ومشاكل التوصيل.`;
+          }
+          if (c.overload) {
+            return `تيار الحمل (<bdi dir="ltr">${this.state.i} A</bdi>) تجاوز السعة التحميلية المصححة للكابل (<bdi dir="ltr">${c.amp.toFixed(0)} A</bdi> عند <bdi dir="ltr">${this.state.amb}°C</bdi>)، ففصل القاطع لحماية العازل من الذوبان!`;
+          }
+          if (c.dropPct > 5) {
+            return `هبوط الجهد بلغ <bdi dir="ltr">${c.dropPct.toFixed(1)}%</bdi> (<bdi dir="ltr">${c.dropV.toFixed(1)} V</bdi>) متجاوزاً الحد الأقصى المسموح (<bdi dir="ltr">5%</bdi>). الحل: ارفع مقطع الكابل إلى <bdi dir="ltr">${c.rec ? c.rec + ' mm²' : 'أكبر من 120 mm²'}</bdi>.`;
+          }
+          return null;
+        },
+        calc() {
+          const c = cableEval(this.state, this.state.size);
+          c.rec = null;
+          for (let k = 0; k < CABLE_SIZES.length; k++) {
+            const e = cableEval(this.state, k);
+            if (!e.overload && !e.alSmall && e.dropPct <= 3) { c.rec = CABLE_SIZES[k]; break; }
+          }
+          return c;
+        },
+        verdict(c) {
+          if (c.alSmall) return { text: 'ألمنيوم أقل من 16 مم² ❌', color: '#ff4d4f' };
+          if (c.overload) return { text: 'تيار أعلى من السعة 🔥', color: '#ff4d4f' };
+          if (c.dropPct > 5) return { text: 'هبوط جهد مرتفع ❌', color: '#ff4d4f' };
+          if (c.dropPct > 3) return { text: 'مقبول بحدود ⚠️', color: '#d4af37' };
+          return { text: 'مناسب ✅', color: '#2ecc71' };
+        },
+        renderControls(container, onUpdate) {
+          const s = this.state;
+          container.innerHTML = `
+            <div class="control-item">
+              <label>نوع التغذية</label>
+              <div class="toggle-group">
+                <button class="toggle-btn ${s.phase === '1P' ? 'selected' : ''}" id="cbBtn1P">فاز واحد 220V</button>
+                <button class="toggle-btn ${s.phase === '3P' ? 'selected' : ''}" id="cbBtn3P">ثلاثي 380V</button>
+              </div>
+            </div>
+            <div class="control-item">
+              <label>مادة الموصل</label>
+              <div class="toggle-group">
+                <button class="toggle-btn ${s.mat === 'CU' ? 'selected' : ''}" id="cbBtnCU">نحاس (Cu)</button>
+                <button class="toggle-btn ${s.mat === 'AL' ? 'selected' : ''}" id="cbBtnAL">ألمنيوم (Al)</button>
+              </div>
+            </div>
+            <div class="control-item">
+              <label>تيار الحمل (I) <strong id="cbIVal">${s.i} A</strong></label>
+              <input type="range" min="5" max="200" value="${s.i}" id="cbI">
+            </div>
+            <div class="control-item">
+              <label>طول الكابل (L) <strong id="cbLenVal">${s.len} m</strong></label>
+              <input type="range" min="5" max="300" step="5" value="${s.len}" id="cbLen">
+            </div>
+            <div class="control-item">
+              <label>مقطع الكابل (A) <strong id="cbSizeVal">${CABLE_SIZES[s.size]} mm²</strong></label>
+              <input type="range" min="0" max="${CABLE_SIZES.length - 1}" step="1" value="${s.size}" id="cbSize">
+            </div>
+            <div class="control-item">
+              <label>حرارة الجو المحيط <strong id="cbAmbVal">${s.amb} °C</strong></label>
+              <input type="range" min="30" max="50" step="5" value="${s.amb}" id="cbAmb">
+            </div>
+          `;
+          const rerender = (key, value) => {
+            this.state[key] = value;
+            this.renderControls(container, onUpdate);
+            onUpdate();
+          };
+          document.getElementById('cbBtn1P').onclick = () => rerender('phase', '1P');
+          document.getElementById('cbBtn3P').onclick = () => rerender('phase', '3P');
+          document.getElementById('cbBtnCU').onclick = () => rerender('mat', 'CU');
+          document.getElementById('cbBtnAL').onclick = () => rerender('mat', 'AL');
+          document.getElementById('cbI').oninput = (e) => {
+            this.state.i = Number(e.target.value);
+            document.getElementById('cbIVal').textContent = `${this.state.i} A`;
+            onUpdate();
+          };
+          document.getElementById('cbLen').oninput = (e) => {
+            this.state.len = Number(e.target.value);
+            document.getElementById('cbLenVal').textContent = `${this.state.len} m`;
+            onUpdate();
+          };
+          document.getElementById('cbSize').oninput = (e) => {
+            this.state.size = Number(e.target.value);
+            document.getElementById('cbSizeVal').textContent = `${CABLE_SIZES[this.state.size]} mm²`;
+            onUpdate();
+          };
+          document.getElementById('cbAmb').oninput = (e) => {
+            this.state.amb = Number(e.target.value);
+            document.getElementById('cbAmbVal').textContent = `${this.state.amb} °C`;
+            onUpdate();
+          };
+        },
+        updateMeters(container) {
+          const c = this.calc();
+          const v = this.verdict(c);
+          const pctColor = c.dropPct > 5 ? '#ff4d4f' : (c.dropPct > 3 ? '#d4af37' : '#2ecc71');
+          container.innerHTML = `
+            <div class="meter-card"><span>السعة التحميلية المصححة</span><strong style="color:${c.overload ? '#ff4d4f' : '#2ecc71'}">${c.amp.toFixed(0)} A</strong></div>
+            <div class="meter-card"><span>هبوط الجهد</span><strong>${c.dropV.toFixed(1)} V</strong></div>
+            <div class="meter-card"><span>نسبة الهبوط</span><strong style="color:${pctColor}">${c.dropPct.toFixed(1)}%</strong></div>
+            <div class="meter-card"><span>الحكم على الكابل</span><strong style="color:${v.color}">${v.text}</strong></div>
+            <div class="meter-card"><span>أصغر مقطع مناسب (≤3%)</span><strong style="color:#00d2ff">${c.rec ? c.rec + ' mm²' : '> 120 mm²'}</strong></div>
+          `;
+        },
+        draw(ctx, w, h, t) {
+          const s = this.state;
+          const c = this.calc();
+          const three = s.phase === '3P';
+          const xS = w * 0.14, xL = w * 0.86, yC = h * 0.27;
+          const ratio = s.i / c.amp;
+          const phaseColors = ['#ff4d4f', '#f1c40f', '#3498db'];
+          const offsets = three ? [-18, 0, 18] : [-12, 12];
+          const lw = three ? 3 + s.size * 0.5 : 4 + s.size * 0.9;
+          const speed = Math.min(30 + s.i * 1.2, 260);
+
+          offsets.forEach((dy, idx) => {
+            let color;
+            if (ratio >= 1 || isTripped) color = '#ff4d4f';
+            else if (three) color = phaseColors[idx];
+            else color = ratio >= 0.8 ? '#f1c40f' : '#3a3f54';
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = three && ratio < 1 && !isTripped ? 0.6 : 1;
+            ctx.lineWidth = lw;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(xS, yC + dy);
+            ctx.lineTo(xL, yC + dy);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            drawFlow(ctx, xS, yC + dy, xL, yC + dy, speed, t + idx * 0.15, '#00d2ff');
+          });
+          ctx.lineCap = 'butt';
+
+          drawBattery(ctx, xS, yC, `${c.volts}V`);
+          drawResistor(ctx, xL, yC, 70, 70, `${s.i}A`, '#d4af37');
+
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.fillStyle = '#9aa0a6';
+          ctx.fillText('المصدر', xS, yC - 46);
+          ctx.fillText('الحمل', xL, yC - 46);
+          ctx.font = 'bold 13px monospace';
+          ctx.fillStyle = '#f1f3f5';
+          ctx.fillText(`${s.len}m · ${c.area}mm² · ${s.mat === 'CU' ? 'Cu' : 'Al'}`, w / 2, yC - 40);
+
+          const baseY = h * 0.6, k = 8;
+          const pctColor = c.dropPct > 5 ? '#ff4d4f' : (c.dropPct > 3 ? '#f1c40f' : '#2ecc71');
+          const endY = baseY + Math.min(c.dropPct, 10) * k;
+
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.fillStyle = '#9aa0a6';
+          ctx.textAlign = 'center';
+          ctx.fillText('الجهد على طول الكابل (الخطوط المتقطعة = حدّا 3% و 5%)', w / 2, baseY - 24);
+
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+          ctx.beginPath();
+          ctx.moveTo(xS, baseY);
+          ctx.lineTo(xL, baseY);
+          ctx.stroke();
+
+          ctx.setLineDash([6, 5]);
+          [[3, '#f1c40f'], [5, '#ff4d4f']].forEach(([pct, col]) => {
+            const y = baseY + pct * k;
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = 0.55;
+            ctx.beginPath();
+            ctx.moveTo(xS, y);
+            ctx.lineTo(xL, y);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = col;
+            ctx.textAlign = 'left';
+            ctx.font = 'bold 12px monospace';
+            ctx.fillText(`${pct}%`, xL + 10, y + 4);
+          });
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = pctColor;
+          ctx.globalAlpha = 0.15;
+          ctx.beginPath();
+          ctx.moveTo(xS, baseY);
+          ctx.lineTo(xL, baseY);
+          ctx.lineTo(xL, endY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          ctx.strokeStyle = pctColor;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(xS, baseY);
+          ctx.lineTo(xL, endY);
+          ctx.stroke();
+
+          ctx.fillStyle = pctColor;
+          [[xS, baseY], [xL, endY]].forEach(([px, py]) => {
+            ctx.beginPath();
+            ctx.arc(px, py, 5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          ctx.font = 'bold 13px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f1f3f5';
+          ctx.fillText(`${c.volts}V`, xS, baseY - 10);
+          ctx.fillStyle = pctColor;
+          ctx.fillText(`${(c.volts - c.dropV).toFixed(0)}V`, xL, endY + 20);
+        }
+      },
+
+      // دروس مستقبلية مقفلة في الفهرس
+      { id: 'breakers', group: 'المستوى 3: الحماية والتمديدات', title: '08. القواطع ومنحنيات الفصل (MCB B/C/D)', locked: true },
+      { id: 'rlc', group: 'المستوى 1: الأساسيات', title: '09. المكثفات والملفات (Capacitors & Inductors)', locked: true },
+      { id: 'induction-motor', group: 'المستوى 2: القوى والآلات', title: '10. المحرك الحثي ثلاثي الأطوار', locked: true }
+    ];
+
+    // ==========================================
+    // بناء الفهرس الجانبي وتشغيل الدرس المختار
+    // ==========================================
+    function buildSidebar() {
+      const indexList = document.getElementById('indexList');
+      const tracked = LESSONS.filter(l => !l.locked && QUIZZES[l.id]);
+      const doneCount = tracked.filter(l => quizStats(l.id).done).length;
+      const pct = tracked.length ? Math.round((doneCount / tracked.length) * 100) : 0;
+      indexList.innerHTML = `
+        <div class="progress-wrap">
+          <div class="progress-label"><span>تقدمك في الدروس</span><strong>${doneCount} / ${tracked.length}</strong></div>
+          <div class="progress-bar"><span style="width:${pct}%"></span></div>
+        </div>`;
+
+      const groups = [...new Set(LESSONS.map(l => l.group))];
+      groups.forEach(groupName => {
+        const groupDiv = document.createElement('div');
+        groupDiv.className = 'lesson-group';
+        groupDiv.innerHTML = `<span class="group-label">${groupName}</span>`;
+
+        LESSONS.filter(l => l.group === groupName).forEach(lesson => {
+          const btn = document.createElement('button');
+          btn.className = `lesson-btn ${lesson.id === currentLessonId ? 'active' : ''} ${lesson.locked ? 'locked' : ''}`;
+          const st = quizStats(lesson.id);
+          const badgeText = lesson.locked ? 'قريباً' : (st.done ? `✓ ${st.correct}/${st.total}` : 'متاح');
+          btn.innerHTML = `
+            <span>${lesson.title}</span>
+            <span class="badge ${st.done ? 'done' : ''}">${badgeText}</span>
+          `;
+          if (!lesson.locked) {
+            btn.onclick = () => loadLesson(lesson.id);
+          }
+          groupDiv.appendChild(btn);
+        });
+
+        indexList.appendChild(groupDiv);
+      });
+
+      const resetBtn = document.createElement('button');
+      resetBtn.className = 'small-btn reset-progress';
+      resetBtn.textContent = '↺ إعادة ضبط التقدم';
+      resetBtn.onclick = () => {
+        if (!confirm('سيتم مسح نتائج الاختبارات المحفوظة في هذا المتصفح. هل أنت متأكد؟')) return;
+        progress.quiz = {};
+        saveProgress();
+        buildSidebar();
+        const cur = LESSONS.find(l => l.id === currentLessonId);
+        if (cur) renderQuiz(cur);
+      };
+      indexList.appendChild(resetBtn);
+    }
+
+    function loadLesson(id) {
+      const lesson = LESSONS.find(l => l.id === id);
+      if (!lesson || lesson.locked) return;
+      currentLessonId = id;
+      progress.last = id;
+      saveProgress();
+
+      buildSidebar();
+      document.getElementById('lessonTitle').textContent = lesson.title;
+      document.getElementById('lessonFormula').textContent = lesson.formula;
+      document.getElementById('lessonSummary').innerHTML = lesson.summary;
+      renderQuiz(lesson);
+
+      refreshLessonUI(lesson);
+      renderScenarios(lesson);
+
+      if (animId) cancelAnimationFrame(animId);
+      const startTime = performance.now();
+
+      function loop(now) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        const needW = Math.round(rect.width * dpr);
+        const needH = Math.round(rect.height * dpr);
+        if (canvas.width !== needW || canvas.height !== needH) {
+          canvas.width = needW;
+          canvas.height = needH;
+        }
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+
+        const t = (now - startTime) / 1000;
+        lesson.draw(ctx, rect.width, rect.height, t);
+        ctx.restore();
+
+        animId = requestAnimationFrame(loop);
+      }
+      animId = requestAnimationFrame(loop);
+    }
+
+    // قراءة الرابط (لو الزائر جاي من رابط مشاركة ?l=...&v=...)
+    function applyUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const sharedId = params.get('l');
+      if (!sharedId) return null;
+      const targetLesson = LESSONS.find(l => l.id === sharedId && !l.locked);
+      if (!targetLesson) return null;
+
+      const incoming = {};
+      params.forEach((val, key) => {
+        if (key !== 'l') incoming[key] = val;
+      });
+      sanitizeInto(targetLesson, incoming);
+      return targetLesson.id;
+    }
+
+    // التشغيل الأولي: الأولوية لرابط المشاركة، ثم آخر درس محفوظ، ثم الدرس الأول
+    loadProgress();
+    const sharedLessonId = applyUrlParams();
+    const startLesson = LESSONS.find(l => l.id === (sharedLessonId || progress.last) && !l.locked);
+    loadLesson(startLesson ? startLesson.id : 'ohms');
+  </script>
+</body>
+</html>
